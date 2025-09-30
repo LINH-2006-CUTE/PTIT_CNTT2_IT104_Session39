@@ -1,21 +1,16 @@
-import { useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { RootState } from "./store/store";
+import { addProduct, deleteProduct } from "./store/productSlice";
 import { Form, Input, Button, Upload, Card, Space } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 
-interface Product {
-  id: number;
-  name: string;
-  price: number;
-  description: string;
-  images: string[];
-}
-
 export default function ProductManager() {
-  const [products, setProducts] = useState<Product[]>([]);
+  const dispatch = useDispatch();
+  const products = useSelector((state: RootState) => state.product.products);
   const [form] = Form.useForm();
-//add
+
   const handleAdd = (values: any) => {
-    const newProduct: Product = {
+    const newProduct = {
       id: Date.now(),
       name: values.name,
       price: Number(values.price),
@@ -24,18 +19,17 @@ export default function ProductManager() {
         URL.createObjectURL(f.originFileObj)
       ),
     };
-    setProducts([...products, newProduct]);
+    dispatch(addProduct(newProduct));
     form.resetFields();
   };
 
-  // xóa sản phẩm 
   const handleDelete = (id: number) => {
-    setProducts(products.filter((p) => p.id !== id));
+    dispatch(deleteProduct(id));
   };
 
   return (
     <div style={{ padding: 20, maxWidth: 900, margin: "0 auto" }}>
-      <h2>Quản lý sản phẩm</h2>
+      <h2>Quản lý sản phẩm (Redux)</h2>
 
       <Form
         form={form}
@@ -56,7 +50,7 @@ export default function ProductManager() {
           name="price"
           rules={[{ required: true, message: "Vui lòng nhập giá sản phẩm" }]}
         >
-          <Input placeholder="Nhập giá sản phẩm" type="number" />
+          <Input type="number" placeholder="Nhập giá sản phẩm" />
         </Form.Item>
 
         <Form.Item label="Mô tả" name="description">
@@ -83,7 +77,7 @@ export default function ProductManager() {
         </Form.Item>
       </Form>
 
-      {/* sản phẩm */}
+      {/*sản phẩm */}
       <div style={{ marginTop: 20 }}>
         <Space wrap>
           {products.map((p) => (
